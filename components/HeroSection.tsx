@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, Download } from "lucide-react";
-import { siteContent } from "@/data/content";
+import { siteContent, withBasePath } from "@/data/content";
 
 export function HeroSection() {
   const { owner } = siteContent;
@@ -21,7 +21,7 @@ export function HeroSection() {
       {/* Theme-Matched Dark Studio Automotive Image + Animated Light Sweep */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Image
-          src="/images/hero-car-super.jpg"
+          src={withBasePath("/images/hero-car-super.webp")}
           alt=""
           fill
           priority

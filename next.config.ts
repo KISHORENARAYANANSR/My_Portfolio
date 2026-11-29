@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  output: "export",
+  ...(basePath ? { basePath } : {}),
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [60, 65, 70, 75],
+    unoptimized: true,
   },
   turbopack: {
     rules: {

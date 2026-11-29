@@ -55,13 +55,21 @@ export type CertificationItem = {
   issuer: string;
 };
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export function withBasePath(path: string): string {
+  return `${basePath}${path}`;
+}
+
 export const siteContent = {
   site: {
     name: "Kishore Narayanan S R — Portfolio",
     title: "Kishore Narayanan S R | Automotive R&D, Edge AI & Embedded Systems",
     description:
       "IoT Engineering undergraduate with automotive R&D internship experience at RNTBCI and Renault Group. Building Edge AI vision, CAN security, and connected vehicle systems.",
-    url: "https://kishore-cockpit.vercel.app",
+    url:
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "https://kishorenarayanansr.github.io/My_Portfolio",
     copyrightYear: 2026,
   },
   owner: {
@@ -88,7 +96,7 @@ export const siteContent = {
       github: "https://github.com/KISHORENARAYANANSR",
       linkedin: "https://www.linkedin.com/in/kishorenarayanansr",
       email: "kishorenarayanan2627@gmail.com",
-      resumePdf: "/resume.pdf",
+      resumePdf: withBasePath("/resume.pdf"),
     },
   },
   internships: [

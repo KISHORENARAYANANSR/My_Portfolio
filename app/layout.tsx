@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Syne, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
-import { siteContent } from "@/data/content";
+import { siteContent, withBasePath } from "@/data/content";
 import "./globals.css";
 
 const syne = Syne({
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     siteName: siteContent.site.name,
     images: [
       {
-        url: "/og.png",
+        url: withBasePath("/og.png"),
         width: 1200,
         height: 630,
         alt: "Kishore Narayanan S R — Automotive R&D, Edge AI & Embedded Systems",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteContent.site.title,
     description: siteContent.site.description,
-    images: ["/og.png"],
+    images: [withBasePath("/og.png")],
   },
   robots: {
     index: true,

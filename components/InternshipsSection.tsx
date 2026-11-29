@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Briefcase, Calendar, MapPin } from "lucide-react";
-import { siteContent } from "@/data/content";
+import { siteContent, withBasePath } from "@/data/content";
 
 export function InternshipsSection() {
   return (
@@ -12,7 +12,7 @@ export function InternshipsSection() {
       {/* Subtle automotive wind-tunnel & track backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Image
-          src="/images/track-flow-bg.jpg"
+          src={withBasePath("/images/track-flow-bg.webp")}
           alt=""
           fill
           loading="lazy"

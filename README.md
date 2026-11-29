@@ -1,22 +1,36 @@
-# Kishore Narayanan S R — Automotive R&D & Edge AI Portfolio
+# Kishore Narayanan S R — Automotive R&D & Edge AI Cockpit
 
-Portfolio built with Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion (`LazyMotion`), and Lenis.
+> **What happens when Edge AI, deterministic CAN-bus telemetry, and real-world factory PLCs share the same cockpit?**
+>
+> **[Launch Interactive Portfolio →](https://kishorenarayanansr.github.io/My_Portfolio/)**
 
-## Features
+I'm **Kishore Narayanan S R**, a Computer Science (IoT) undergraduate from Chennai with hands-on automotive R&D and plant engineering experience across **RNTBCI** and **Renault Group (Chennai Plant)**. I build intelligent vehicle systems that don't stay in notebooks—from optimizing YOLOv5 computer-vision pipelines onto NVIDIA Jetson and Siemens PLCs, to simulating 11-ECU vehicle networks under live cyberattacks.
 
-- **Scroll-Traveling Flying Car (`components/ScrollCarTrack.tsx`)**: Persistent open-rail aerial slipstream across mobile, tablet, and desktop viewports with a futuristic hover-coupe that banks and flies down the page as you scroll.
-- **Full-Site Animated Background (`components/AmbientBackground.tsx`)**: Drifting studio light orbs paired with a Canvas 2D aerodynamic streamline and telemetry particle backdrop across mobile and desktop (auto-disabled under `prefers-reduced-motion`).
-- **Bespoke Dark Automotive Imagery**: Custom studio hero car backdrop (`public/images/hero-car-super.jpg`) and wind-tunnel flow backdrop (`public/images/track-flow-bg.jpg`), optimized via `next/image`.
-- **Single Source of Truth (`data/content.ts`)**: All profile copy, education, 5 certifications, 2 internships (RNTBCI & Renault Group Chennai Plant), 4 projects (`CANVAS`, `AutoCare IoT`, `ARMS`, `AutoLink V2V`), and 6 skill domains live in one typed file.
+### Why Open the Live Portfolio?
 
-## Local Development
+- **Fly Along the Telemetry Rail**: Scroll to pilot a live, banking hover-coupe down an illuminated slipstream paired with a real-time aerodynamic wind-tunnel backdrop.
+- **Inspect Under-the-Hood Architectures**: Click any project card to unlock an interactive signal-and-compute schematic (`Sensor → Bus → Compute → Embedded`) behind **CANVAS** (`11 ECUs`, `<2ms` jitter, live IDS), **AutoCare IoT**, **ARMS** (`CNN + LLM`), and **AutoLink V2V**.
+- **Two Proven Automotive Internships**: Explore real deliverables from **Renault Nissan Technology & Business Centre India (RNTBCI)** and **Renault Group (Chennai Plant)**.
+- **Live Links & Resume Inside**: Jump straight to repositories, the live Render Cloud deployment for CANVAS, or download the latest 2-page PDF resume.
+
+---
+
+### Connect
+
+- **GitHub**: [github.com/KISHORENARAYANANSR](https://github.com/KISHORENARAYANANSR)
+- **LinkedIn**: [linkedin.com/in/kishorenarayanansr](https://www.linkedin.com/in/kishorenarayanansr)
+- **Email**: `kishorenarayanan2627@gmail.com`
+
+---
+
+### Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build and run production server:
+Production build:
 
 ```bash
 npm run build

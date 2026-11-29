@@ -24,6 +24,7 @@ export function ContactSection() {
     "ok"
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [mailtoHref, setMailtoHref] = useState<string | null>(null);
 
   const hasError = status === "error";
 
@@ -37,38 +38,45 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sending");
     setErrorMessage(null);
+    setMailtoHref(null);
 
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          company_website: honeypot,
-        }),
-      });
-      const data = (await res.json()) as { ok: boolean; error?: string };
-
-      if (!res.ok || !data.ok) {
-        setStatus("error");
-        setErrorMessage(data.error ?? "Transmission failed.");
-        return;
-      }
-
+    // Honeypot check: silently accept bots without opening mail client
+    if (honeypot.trim().length > 0) {
       setStatus("sent");
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch {
-      setStatus("error");
-      setErrorMessage("Network fault while transmitting message.");
+      return;
     }
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    if (
+      !cleanName ||
+      !cleanEmail ||
+      !cleanEmail.includes("@") ||
+      cleanMessage.length < 10
+    ) {
+      setStatus("error");
+      setErrorMessage(
+        "Validation failed: enter a name, valid email, and message (min 10 characters)."
+      );
+      return;
+    }
+
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${cleanName}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${cleanName}\nReply Email: ${cleanEmail}\n\n${cleanMessage}`
+    );
+    setMailtoHref(`mailto:${owner.links.email}?subject=${subject}&body=${body}`);
+    setStatus("sent");
+    setName("");
+    setEmail("");
+    setMessage("");
   };
 
   return (
@@ -275,9 +283,18 @@ export function ContactSection() {
                 {status === "sent" && (
                   <div
                     role="status"
-                    className="rounded-xl border border-[#2DD4BF]/50 bg-[#2DD4BF]/10 px-3.5 py-2.5 font-mono-tabular text-xs text-[#FAFAFA]"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2DD4BF]/50 bg-[#2DD4BF]/10 px-3.5 py-2.5 font-mono-tabular text-xs text-[#FAFAFA]"
                   >
-                    ACK: Message payload validated cleanly.
+                    <span>ACK: Message payload validated cleanly.</span>
+                    {mailtoHref && (
+                      <a
+                        href={mailtoHref}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#2DD4BF]/50 bg-[#2DD4BF]/15 px-3 py-1 text-[11px] font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF] hover:text-[#09090B]"
+                      >
+                        <span>Send via Email App</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 )}
 
