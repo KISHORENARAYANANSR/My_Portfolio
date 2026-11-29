@@ -38,12 +38,12 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
     setMailtoHref(null);
 
-    // Honeypot check: silently accept bots without opening mail client
+    // Honeypot check: silently accept bots without sending
     if (honeypot.trim().length > 0) {
       setStatus("sent");
       return;
@@ -57,6 +57,7 @@ export function ContactSection() {
       !cleanName ||
       !cleanEmail ||
       !cleanEmail.includes("@") ||
+      !cleanEmail.includes(".") ||
       cleanMessage.length < 10
     ) {
       setStatus("error");
@@ -72,11 +73,61 @@ export function ContactSection() {
     const body = encodeURIComponent(
       `Name: ${cleanName}\nReply Email: ${cleanEmail}\n\n${cleanMessage}`
     );
-    setMailtoHref(`mailto:${owner.links.email}?subject=${subject}&body=${body}`);
-    setStatus("sent");
-    setName("");
-    setEmail("");
-    setMessage("");
+    const fallbackMailto = `mailto:${owner.links.email}?subject=${subject}&body=${body}`;
+
+    setStatus("sending");
+
+    try {
+      const res = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(owner.links.email)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: cleanName,
+            email: cleanEmail,
+            _replyto: cleanEmail,
+            message: cleanMessage,
+            _subject: `Portfolio Message from ${cleanName}`,
+            _template: "table",
+            _captcha: "false",
+            _honey: honeypot,
+          }),
+        }
+      );
+
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean | string;
+        message?: string;
+      };
+
+      const isSent =
+        res.ok && (data.success === true || data.success === "true");
+
+      if (!isSent) {
+        setStatus("error");
+        setMailtoHref(fallbackMailto);
+        setErrorMessage(
+          data.message ||
+            "Could not send directly right now. You can use Send via Email App below."
+        );
+        return;
+      }
+
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatus("error");
+      setMailtoHref(fallbackMailto);
+      setErrorMessage(
+        "Network error while sending email. You can use Send via Email App below."
+      );
+    }
   };
 
   return (
@@ -270,31 +321,39 @@ export function ContactSection() {
                 {errorMessage && (
                   <div
                     role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-[#FF4D1C]/60 bg-[#FF4D1C]/10 px-3.5 py-2.5 text-xs text-[#FAFAFA]"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FF4D1C]/60 bg-[#FF4D1C]/10 px-3.5 py-2.5 text-xs text-[#FAFAFA]"
                   >
-                    <AlertTriangle
-                      className="h-4 w-4 shrink-0 text-[#FF4D1C]"
-                      aria-hidden="true"
-                    />
-                    <span>{errorMessage}</span>
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle
+                        className="h-4 w-4 shrink-0 text-[#FF4D1C]"
+                        aria-hidden="true"
+                      />
+                      <span>{errorMessage}</span>
+                    </div>
+                    {mailtoHref && (
+                      <a
+                        href={mailtoHref}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#FF6B42]/50 bg-[#FF6B42]/15 px-3 py-1 font-mono-tabular text-[11px] font-semibold text-[#FF6B42] hover:bg-[#FF6B42] hover:text-[#09090B]"
+                      >
+                        <span>Send via Email App</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 )}
 
                 {status === "sent" && (
                   <div
                     role="status"
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2DD4BF]/50 bg-[#2DD4BF]/10 px-3.5 py-2.5 font-mono-tabular text-xs text-[#FAFAFA]"
+                    className="flex items-center gap-2 rounded-xl border border-[#2DD4BF]/50 bg-[#2DD4BF]/10 px-3.5 py-2.5 font-mono-tabular text-xs text-[#FAFAFA]"
                   >
-                    <span>ACK: Message payload validated cleanly.</span>
-                    {mailtoHref && (
-                      <a
-                        href={mailtoHref}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#2DD4BF]/50 bg-[#2DD4BF]/15 px-3 py-1 text-[11px] font-semibold text-[#2DD4BF] hover:bg-[#2DD4BF] hover:text-[#09090B]"
-                      >
-                        <span>Send via Email App</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    )}
+                    <Check
+                      className="h-4 w-4 shrink-0 text-[#2DD4BF]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Msg sent! Your message has been sent to {owner.links.email}.
+                    </span>
                   </div>
                 )}
 
