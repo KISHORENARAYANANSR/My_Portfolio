@@ -96,6 +96,7 @@ export const siteContent = {
       github: "https://github.com/KISHORENARAYANANSR",
       linkedin: "https://www.linkedin.com/in/kishorenarayanansr",
       email: "kishorenarayanan2627@gmail.com",
+      formSubmitEndpoint: "" as string,
       resumePdf: withBasePath("/resume.pdf"),
     },
   },

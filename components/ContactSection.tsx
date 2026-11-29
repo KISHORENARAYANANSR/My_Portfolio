@@ -77,27 +77,28 @@ export function ContactSection() {
 
     setStatus("sending");
 
+    const endpoint =
+      owner.links.formSubmitEndpoint ||
+      `https://formsubmit.co/ajax/${owner.links.email}`;
+
     try {
-      const res = await fetch(
-        `https://formsubmit.co/ajax/${encodeURIComponent(owner.links.email)}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: cleanName,
-            email: cleanEmail,
-            _replyto: cleanEmail,
-            message: cleanMessage,
-            _subject: `Portfolio Message from ${cleanName}`,
-            _template: "table",
-            _captcha: "false",
-            _honey: honeypot,
-          }),
-        }
-      );
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          _replyto: cleanEmail,
+          message: cleanMessage,
+          _subject: `Portfolio Message from ${cleanName}`,
+          _template: "table",
+          _captcha: "false",
+          _honey: honeypot,
+        }),
+      });
 
       const data = (await res.json().catch(() => ({}))) as {
         success?: boolean | string;
@@ -110,9 +111,12 @@ export function ContactSection() {
       if (!isSent) {
         setStatus("error");
         setMailtoHref(fallbackMailto);
+        const msg = data.message || "";
         setErrorMessage(
-          data.message ||
-            "Could not send directly right now. You can use Send via Email App below."
+          msg.toLowerCase().includes("activation")
+            ? `One-time FormSubmit activation pending: check ${owner.links.email} (Inbox or Spam) for the 'Activate Form' link, click it, then submit again.`
+            : msg ||
+                "Could not send directly right now. You can use Send via Email App below."
         );
         return;
       }
